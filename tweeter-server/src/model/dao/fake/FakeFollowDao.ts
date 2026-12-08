@@ -22,6 +22,11 @@ export class FakeFollowDao extends FakeDao implements FollowDao {
   }
 
   public async getFollowerAliases(_alias: string): Promise<string[]> {
+    const pages = await this.getFollowerAliasPages(_alias);
+    return pages.flat();
+  }
+
+  public async getFollowerAliasPages(_alias: string): Promise<string[][]> {
     return [];
   }
 

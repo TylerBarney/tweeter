@@ -303,3 +303,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Implement SqsStatusQueue with one lazy SQS client. sendPost sends one message to POST_STATUS_QUEUE_URL. sendFeedUpdates sends batches of at most 10 to FEED_UPDATE_QUEUE_URL and throws when SQS reports failures. Point DynamoDaoFactory at SqsStatusQueue and leave FakeDaoFactory on FakeStatusQueue.
 - Review: Good had to make some changes to SqsStatusQueue to fit my styling wiht lazy loading.
+
+## 2026-12-08: tweeter-server/src/model/dao/FollowDao.ts, tweeter-server/src/model/dao/dynamo/DynamoFollowDao.ts, tweeter-server/src/model/dao/fake/FakeFollowDao.ts, AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Add getFollowerAliasPages to FollowDao. DynamoFollowDao queries the followers index in pages of 1,000 and returns those pages. getFollowerAliases flattens them. FakeFollowDao returns no pages.
+- Review: Call back function that I had to remove because I didn't like it.
