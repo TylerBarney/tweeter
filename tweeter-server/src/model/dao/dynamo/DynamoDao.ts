@@ -2,7 +2,6 @@
 import { User } from "tweeter-shared";
 import {
   BatchGetCommand,
-  BatchWriteCommand,
   DeleteCommand,
   DynamoDBDocumentClient,
   GetCommand,
@@ -12,15 +11,12 @@ import {
 } from "@aws-sdk/lib-dynamodb";
 import { Chunker } from "../../Chunker";
 import { DataPage } from "../DataPage";
+import { BatchWriter } from "./BatchWriter";
 
 export type DynamoItem = Record<string, unknown>;
 
 const BATCH_WRITE_LIMIT = 25;
 const BATCH_GET_LIMIT = 100;
-const BATCH_WRITE_ATTEMPT_CAP = 80;
-const INITIAL_RETRY_DELAY_MS = 10;
-const RETRY_DELAY_STEP_MS = 100;
-const MAX_RETRY_DELAY_MS = 1000;
 
 type QueryPageOptions<T> = {
   tableName: string;
@@ -37,8 +33,11 @@ type QueryPageOptions<T> = {
 export abstract class DynamoDao {
   private readonly writeChunker = new Chunker<DynamoItem>(BATCH_WRITE_LIMIT);
   private readonly readChunker = new Chunker<DynamoItem>(BATCH_GET_LIMIT);
+  private readonly batchWriter: BatchWriter;
 
-  protected constructor(protected readonly client: DynamoDBDocumentClient) {}
+  protected constructor(protected readonly client: DynamoDBDocumentClient) {
+    this.batchWriter = new BatchWriter(client, this.writeChunker);
+  }
 
   protected async queryPage<T>(
     options: QueryPageOptions<T>,
@@ -255,46 +254,7 @@ export abstract class DynamoDao {
     tableName: string,
     items: DynamoItem[],
   ): Promise<void> {
-    let attempts = 0;
-    let delayMs = INITIAL_RETRY_DELAY_MS;
-
-    for (const group of this.writeChunker.split(items)) {
-      let request = group.map((item) => ({
-        PutRequest: { Item: item },
-      }));
-
-      while (request.length > 0) {
-        attempts += 1;
-        if (attempts > BATCH_WRITE_ATTEMPT_CAP) {
-          throw new Error("Batch write exceeded the attempt cap");
-        }
-
-        try {
-          const result = await this.client.send(
-            new BatchWriteCommand({
-              RequestItems: { [tableName]: request },
-            }),
-          );
-          request = (result.UnprocessedItems?.[tableName] ??
-            []) as typeof request;
-        } catch (error) {
-          if (this.errorName(error) !== "ProvisionedThroughputExceededException") {
-            throw error;
-          }
-        }
-
-        if (request.length > 0) {
-          await this.pause(delayMs);
-          delayMs = Math.min(delayMs + RETRY_DELAY_STEP_MS, MAX_RETRY_DELAY_MS);
-        }
-      }
-    }
-  }
-
-  private pause(milliseconds: number): Promise<void> {
-    return new Promise((resolve) => {
-      setTimeout(resolve, milliseconds);
-    });
+    await this.batchWriter.put(tableName, items);
   }
 
   protected async batchGet(
