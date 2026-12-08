@@ -2,6 +2,7 @@
 import { Status, StatusDto } from "tweeter-shared";
 import { FollowDao } from "../dao/FollowDao";
 import { StatusDao } from "../dao/StatusDao";
+import { PostedStatusMessage } from "../queue/StatusQueue";
 import { Service } from "./Service";
 
 export class StatusService extends Service {
@@ -44,6 +45,19 @@ export class StatusService extends Service {
       timestamp: status.timestamp,
       authorAlias: status.user.alias,
     });
+  }
+
+  public async enqueueFeedUpdates(posted: PostedStatusMessage): Promise<void> {
+    const pages = await this.followDao.getFollowerAliasPages(posted.authorAlias);
+    const updates = pages.map((followerAliases) => ({
+      post: posted.post,
+      timestamp: posted.timestamp,
+      authorAlias: posted.authorAlias,
+      followerAliases,
+    }));
+    if (updates.length > 0) {
+      await this.factory.statusQueue.sendFeedUpdates(updates);
+    }
   }
 
   private loadStatuses(

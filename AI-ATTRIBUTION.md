@@ -321,3 +321,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Change StatusService.postStatus so it writes the story and then sends one queue message. Remove the follower query and the feed write from this method.
 - Review: Had to keep followDao in StatusService.
+
+## 2026-12-08: tweeter-server/src/model/service/StatusService.ts, tweeter-server/src/lambda/status/PostStatusFanOutLambda.ts (new file), AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Add PostStatusFanOutLambda. It parses each SQS record as a PostedStatusMessage and asks StatusService to enqueue one FeedUpdateMessage per follower page. No followers means no feed message.
+- Review: Looks good
