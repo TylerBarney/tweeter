@@ -290,4 +290,10 @@
 
 - Tool: Cursor (Grok 4.7)
 - Task: Add statusQueue to DaoFactory. Both DynamoDaoFactory and FakeDaoFactory return an in-memory FakeStatusQueue so the project compiles before the SQS class exists.
-- Review: TODO
+- Review: Had to verify with a couple of tests but otherwise good.
+
+## 2026-12-08: tweeter-server/package.json, tweeter-server/package-lock.json, tweeter-server/scripts/package-lambda.sh, AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Depend on @aws-sdk/client-sqs at the same version line as the other AWS SDK clients, and add it to SDK_PACKAGES in the Lambda packaging script.
+- Review: Simple and good.
