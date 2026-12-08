@@ -375,3 +375,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Add a follow batch writer for tweeter-follows. It writes followerAlias and followeeAlias for many followers of one followee, in batches of 25, and does not update user counts.
 - Review: TODO
+
+## 2026-12-08: tweeter-server/src/scripts/batchLoadFollowers.ts (new file), tweeter-server/package.json, AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Add batchLoadFollowers.ts and npm run load:followers. It hashes password once, writes @donald1 through @donald10000, follows the alias argument, refuses a missing user, and sets that user's followerCount to 10000.
+- Review: TODO
