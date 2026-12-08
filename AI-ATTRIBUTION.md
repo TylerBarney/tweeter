@@ -393,3 +393,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Change the successful post toast to Successfully Posted! for 2000 ms, and expect that string in the presenter unit test.
 - Review: TODO
+
+## 2026-12-08: tweeter-web/test/presenter/PostStatusPresenter.integration.test.ts (new file), AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Add a live presenter test that registers and logs in through ServerFacade, posts with the real StatusService, expects Successfully Posted!, and compares the newest story item with the posted status.
+- Review: TODO
