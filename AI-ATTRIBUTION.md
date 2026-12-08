@@ -315,3 +315,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Add a Chunker class. SqsStatusQueue composes one for groups of 10. DynamoDao composes one for batch writes of 25 and one for batch gets of 100.
 - Review: I didn't like how they did chunking so I had to change it to a class.
+
+## 2026-12-08: tweeter-server/src/model/service/StatusService.ts, AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Change StatusService.postStatus so it writes the story and then sends one queue message. Remove the follower query and the feed write from this method.
+- Review: Had to keep followDao in StatusService.
