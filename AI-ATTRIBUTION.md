@@ -279,3 +279,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Delete the users, sessions, follows, statuses, and profile images created by the integration tests when those tests finish.
 - Review: Fixed some of the tests
+
+## 2026-12-08: tweeter-server/src/model/queue/StatusQueue.ts (new file), AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Add PostedStatusMessage, FeedUpdateMessage, and the StatusQueue interface. sendPost takes one post message and sendFeedUpdates takes feed-update messages. Nothing calls them yet.
+- Review: TODO
