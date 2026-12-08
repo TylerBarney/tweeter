@@ -327,3 +327,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Add PostStatusFanOutLambda. It parses each SQS record as a PostedStatusMessage and asks StatusService to enqueue one FeedUpdateMessage per follower page. No followers means no feed message.
 - Review: Looks good
+
+## 2026-12-08: tweeter-server/src/model/service/StatusService.ts, tweeter-server/src/lambda/status/UpdateFeedsLambda.ts (new file), AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Add UpdateFeedsLambda. It parses each feed-update message and asks StatusService to write those follower rows through feedDao.put. Failed records are returned in batchItemFailures.
+- Review: TODO
