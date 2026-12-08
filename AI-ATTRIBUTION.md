@@ -297,3 +297,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Depend on @aws-sdk/client-sqs at the same version line as the other AWS SDK clients, and add it to SDK_PACKAGES in the Lambda packaging script.
 - Review: Simple and good.
+
+## 2026-12-08: tweeter-server/src/model/queue/SqsStatusQueue.ts (new file), tweeter-server/src/model/dao/dynamo/DynamoDaoFactory.ts, AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Implement SqsStatusQueue with one lazy SQS client. sendPost sends one message to POST_STATUS_QUEUE_URL. sendFeedUpdates sends batches of at most 10 to FEED_UPDATE_QUEUE_URL and throws when SQS reports failures. Point DynamoDaoFactory at SqsStatusQueue and leave FakeDaoFactory on FakeStatusQueue.
+- Review: Good had to make some changes to SqsStatusQueue to fit my styling wiht lazy loading.
