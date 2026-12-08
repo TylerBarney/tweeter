@@ -10,6 +10,7 @@ import {
   QueryCommand,
   UpdateCommand,
 } from "@aws-sdk/lib-dynamodb";
+import { Chunker } from "../../Chunker";
 import { DataPage } from "../DataPage";
 
 export type DynamoItem = Record<string, unknown>;
@@ -30,6 +31,9 @@ type QueryPageOptions<T> = {
 };
 
 export abstract class DynamoDao {
+  private readonly writeChunker = new Chunker<DynamoItem>(BATCH_WRITE_LIMIT);
+  private readonly readChunker = new Chunker<DynamoItem>(BATCH_GET_LIMIT);
+
   protected constructor(protected readonly client: DynamoDBDocumentClient) {}
 
   protected async queryPage<T>(
@@ -247,12 +251,10 @@ export abstract class DynamoDao {
     tableName: string,
     items: DynamoItem[],
   ): Promise<void> {
-    let pending = items;
-    while (pending.length > 0) {
-      let request = pending.slice(0, BATCH_WRITE_LIMIT).map((item) => ({
+    for (const group of this.writeChunker.split(items)) {
+      let request = group.map((item) => ({
         PutRequest: { Item: item },
       }));
-      pending = pending.slice(BATCH_WRITE_LIMIT);
 
       while (request.length > 0) {
         const result = await this.client.send(
@@ -270,11 +272,9 @@ export abstract class DynamoDao {
     keys: DynamoItem[],
   ): Promise<DynamoItem[]> {
     const items: DynamoItem[] = [];
-    let pending = keys;
 
-    while (pending.length > 0) {
-      let request = pending.slice(0, BATCH_GET_LIMIT);
-      pending = pending.slice(BATCH_GET_LIMIT);
+    for (const group of this.readChunker.split(keys)) {
+      let request: DynamoItem[] = group;
 
       while (request.length > 0) {
         const result = await this.client.send(
