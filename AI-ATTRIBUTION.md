@@ -284,4 +284,10 @@
 
 - Tool: Cursor (Grok 4.7)
 - Task: Add PostedStatusMessage, FeedUpdateMessage, and the StatusQueue interface. sendPost takes one post message and sendFeedUpdates takes feed-update messages. Nothing calls them yet.
+- Review: All looks good
+
+## 2026-12-08: tweeter-server/src/model/dao/fake/FakeStatusQueue.ts (new file), tweeter-server/src/model/dao/DaoFactory.ts, tweeter-server/src/model/dao/dynamo/DynamoDaoFactory.ts, tweeter-server/src/model/dao/fake/FakeDaoFactory.ts, AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Add statusQueue to DaoFactory. Both DynamoDaoFactory and FakeDaoFactory return an in-memory FakeStatusQueue so the project compiles before the SQS class exists.
 - Review: TODO

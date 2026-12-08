@@ -1,4 +1,5 @@
 // AI-assisted: see AI-ATTRIBUTION.md
+import { StatusQueue } from "../../queue/StatusQueue";
 import { AuthTokenDao } from "../AuthTokenDao";
 import { DaoFactory } from "../DaoFactory";
 import { FollowDao } from "../FollowDao";
@@ -9,6 +10,7 @@ import { FakeAuthTokenDao } from "./FakeAuthTokenDao";
 import { FakeFollowDao } from "./FakeFollowDao";
 import { FakeImageDao } from "./FakeImageDao";
 import { FakeStatusDao } from "./FakeStatusDao";
+import { FakeStatusQueue } from "./FakeStatusQueue";
 import { FakeUserDao } from "./FakeUserDao";
 
 export class FakeDaoFactory extends DaoFactory {
@@ -18,6 +20,7 @@ export class FakeDaoFactory extends DaoFactory {
   private readonly stories = new FakeStatusDao();
   private readonly feeds = new FakeStatusDao();
   private readonly images = new FakeImageDao();
+  private readonly statusQueues = new FakeStatusQueue();
 
   public get userDao(): UserDao {
     return this.users;
@@ -41,5 +44,9 @@ export class FakeDaoFactory extends DaoFactory {
 
   public get imageDao(): ImageDao {
     return this.images;
+  }
+
+  public get statusQueue(): StatusQueue {
+    return this.statusQueues;
   }
 }
