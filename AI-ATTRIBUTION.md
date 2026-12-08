@@ -381,3 +381,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Add batchLoadFollowers.ts and npm run load:followers. It hashes password once, writes @donald1 through @donald10000, follows the alias argument, refuses a missing user, and sets that user's followerCount to 10000.
 - Review: TODO
+
+## 2026-12-08: tweeter-server/scripts/dynamodb-capacity.sh (new file), AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Add dynamodb-capacity.sh with load-up, test-up, and down. load-up raises user and follow writes to 200. test-up sets feed read and write to 100 and the followers index read to 100. down restores the Terraform defaults.
+- Review: TODO
