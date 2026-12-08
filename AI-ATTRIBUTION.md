@@ -333,3 +333,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Add UpdateFeedsLambda. It parses each feed-update message and asks StatusService to write those follower rows through feedDao.put. Failed records are returned in batchItemFailures.
 - Review: TODO
+
+## 2026-12-08: tweeter-server/src/model/dao/dynamo/DynamoDao.ts, AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Retry DynamoDao.batchWrite when items are unprocessed or the table returns ProvisionedThroughputExceededException. The pause starts at 10 ms, grows by 100 ms up to 1 second, and the whole write stops after 80 attempts.
+- Review: TODO
