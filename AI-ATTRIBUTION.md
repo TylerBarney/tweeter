@@ -339,3 +339,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Retry DynamoDao.batchWrite when items are unprocessed or the table returns ProvisionedThroughputExceededException. The pause starts at 10 ms, grows by 100 ms up to 1 second, and the whole write stops after 80 attempts.
 - Review: TODO
+
+## 2026-12-08: terraform/queue.tf (new file), AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Add tweeter-post-status and tweeter-feed-updates, each with a dead-letter queue, long polling, and maxReceiveCount 3. Visibility timeouts are 360 seconds and 540 seconds. No Lambdas or capacity changes.
+- Review: TODO
