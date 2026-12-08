@@ -62,6 +62,18 @@ locals {
       function_name = "Logout"
       handler       = "lambda/user/LogoutLambda.handler"
     }
+    post_status_fanout = {
+      function_name = "PostStatusFanOut"
+      handler       = "lambda/status/PostStatusFanOutLambda.handler"
+    }
+    update_feeds = {
+      function_name = "UpdateFeeds"
+      handler       = "lambda/status/UpdateFeedsLambda.handler"
+    }
+  }
+  lambda_timeout_seconds = {
+    post_status_fanout = 60
+    update_feeds       = 90
   }
 }
 
@@ -116,7 +128,7 @@ resource "aws_lambda_function" "handler" {
   role             = aws_iam_role.lambda.arn
   layers           = [aws_lambda_layer_version.dependencies.arn]
   memory_size      = 256
-  timeout          = 15
+  timeout          = lookup(local.lambda_timeout_seconds, each.key, 15)
 
   environment {
     variables = {
@@ -128,6 +140,8 @@ resource "aws_lambda_function" "handler" {
       FEED_TABLE              = aws_dynamodb_table.feed.name
       PROFILE_IMAGE_BUCKET    = aws_s3_bucket.profile_images.bucket
       PROFILE_IMAGE_PREFIX    = local.profile_image_prefix
+      POST_STATUS_QUEUE_URL   = aws_sqs_queue.post_status.url
+      FEED_UPDATE_QUEUE_URL   = aws_sqs_queue.feed_updates.url
     }
   }
 
@@ -141,5 +155,21 @@ resource "aws_lambda_function" "handler" {
       condition     = fileexists(local.function_zip)
       error_message = "Missing tweeter-server/function.zip. Run npm run package:lambda in tweeter-server."
     }
+  }
+}
+
+resource "aws_lambda_event_source_mapping" "status_queue" {
+  for_each = {
+    post_status_fanout = aws_sqs_queue.post_status.arn
+    update_feeds       = aws_sqs_queue.feed_updates.arn
+  }
+
+  event_source_arn        = each.value
+  function_name           = aws_lambda_function.handler[each.key].arn
+  batch_size              = 1
+  function_response_types = ["ReportBatchItemFailures"]
+
+  scaling_config {
+    maximum_concurrency = 2
   }
 }

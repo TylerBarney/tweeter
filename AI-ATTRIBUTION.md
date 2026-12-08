@@ -345,3 +345,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Add tweeter-post-status and tweeter-feed-updates, each with a dead-letter queue, long polling, and maxReceiveCount 3. Visibility timeouts are 360 seconds and 540 seconds. No Lambdas or capacity changes.
 - Review: TODO
+
+## 2026-12-08: terraform/lambda.tf, terraform/data.tf, AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Register PostStatusFanOut and UpdateFeeds on the existing Lambda, with SQS event sources, queue URL environment variables, and SQS permissions on those two queues. API timeouts stay at 15 seconds. Fan-out is 60 seconds and the feed writer is 90.
+- Review: TODO

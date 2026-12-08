@@ -223,6 +223,21 @@ resource "aws_iam_role_policy" "lambda_data" {
           aws_s3_bucket.profile_images.arn,
           "${aws_s3_bucket.profile_images.arn}/*",
         ]
+      },
+      {
+        Sid    = "StatusQueues"
+        Effect = "Allow"
+        Action = [
+          "sqs:SendMessage",
+          "sqs:ReceiveMessage",
+          "sqs:DeleteMessage",
+          "sqs:GetQueueAttributes",
+          "sqs:ChangeMessageVisibility",
+        ]
+        Resource = [
+          aws_sqs_queue.post_status.arn,
+          aws_sqs_queue.feed_updates.arn,
+        ]
       }
     ]
   })
