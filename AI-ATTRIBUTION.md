@@ -357,3 +357,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Document the two-queue status fan-out and link it from AGENTS.md and the architecture, Lambda, and DynamoDB references. Remove the claims that handlers still return FakeData and that postStatus only pauses.
 - Review: TODO
+
+## 2026-12-08: tweeter-server/src/model/dao/dynamo/BatchWriter.ts (new file), tweeter-server/src/model/dao/dynamo/DynamoDao.ts, AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Move the batch-write retry into BatchWriter. DynamoDao composes it with the existing write Chunker. The pause, attempt cap, and groups of 25 stay the same, and the load script can construct the same class.
+- Review: TODO
