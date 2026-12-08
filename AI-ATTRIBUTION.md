@@ -369,3 +369,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Add a user batch writer for tweeter-users. It stores alias, names, image URL, one shared password hash, and the two counts, in batches of 25 through BatchWriter.
 - Review: TODO
+
+## 2026-12-08: tweeter-server/src/model/load/FollowBatchWriter.ts (new file), AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Add a follow batch writer for tweeter-follows. It writes followerAlias and followeeAlias for many followers of one followee, in batches of 25, and does not update user counts.
+- Review: TODO
