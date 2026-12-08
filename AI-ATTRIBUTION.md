@@ -309,3 +309,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Add getFollowerAliasPages to FollowDao. DynamoFollowDao queries the followers index in pages of 1,000 and returns those pages. getFollowerAliases flattens them. FakeFollowDao returns no pages.
 - Review: Call back function that I had to remove because I didn't like it.
+
+## 2026-12-08: tweeter-server/src/model/Chunker.ts (new file), tweeter-server/src/model/queue/SqsStatusQueue.ts, tweeter-server/src/model/dao/dynamo/DynamoDao.ts, AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Add a Chunker class. SqsStatusQueue composes one for groups of 10. DynamoDao composes one for batch writes of 25 and one for batch gets of 100.
+- Review: I didn't like how they did chunking so I had to change it to a class.

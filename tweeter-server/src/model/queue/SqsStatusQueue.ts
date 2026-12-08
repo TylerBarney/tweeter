@@ -4,6 +4,7 @@ import {
   SendMessageCommand,
   SQSClient,
 } from "@aws-sdk/client-sqs";
+import { Chunker } from "../Chunker";
 import { requireEnv } from "../dao/dynamo/documentClient";
 import { lazy } from "../dao/dynamo/lazy";
 import {
@@ -17,6 +18,9 @@ const getSqsClient = lazy(() => new SQSClient({}));
 export class SqsStatusQueue implements StatusQueue {
   private static readonly feedUpdateBatchLimit = 10;
 
+  private readonly feedUpdateChunker = new Chunker<FeedUpdateMessage>(
+    SqsStatusQueue.feedUpdateBatchLimit,
+  );
   private readonly postStatusQueueUrl: string;
   private readonly feedUpdateQueueUrl: string;
 
@@ -37,9 +41,7 @@ export class SqsStatusQueue implements StatusQueue {
   public async sendFeedUpdates(
     messages: readonly FeedUpdateMessage[],
   ): Promise<void> {
-    const batchLimit = SqsStatusQueue.feedUpdateBatchLimit;
-    for (let start = 0; start < messages.length; start += batchLimit) {
-      const batch = messages.slice(start, start + batchLimit);
+    for (const batch of this.feedUpdateChunker.split(messages)) {
       const result = await this.client.send(
         new SendMessageBatchCommand({
           QueueUrl: this.feedUpdateQueueUrl,
