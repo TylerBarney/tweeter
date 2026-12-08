@@ -351,3 +351,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Register PostStatusFanOut and UpdateFeeds on the existing Lambda, with SQS event sources, queue URL environment variables, and SQS permissions on those two queues. API timeouts stay at 15 seconds. Fan-out is 60 seconds and the feed writer is 90.
 - Review: TODO
+
+## 2026-12-08: reference/status-fanout.md (new file), AGENTS.md, reference/architecture.md, reference/lambda-api.md, reference/dynamoDB.md, AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Document the two-queue status fan-out and link it from AGENTS.md and the architecture, Lambda, and DynamoDB references. Remove the claims that handlers still return FakeData and that postStatus only pauses.
+- Review: TODO

@@ -38,23 +38,23 @@ POST `/followee/list` invokes function `GetFollowees`, handler `lambda/follow/Ge
 
 POST `/follower/list` invokes function `GetFollowers`, handler `lambda/follow/GetFollowersLambda.handler`. It calls `FollowService.loadMoreFollowers`. Terraform output `follower_list_url` is the deployed URL.
 
-Both follow events are a `PagedUserItemRequest`: `token`, `alias`, `pageSize` (a JSON number), and `lastItem` (`UserDto` or null). Both return a `PagedUserItemResponse`: `success`, `message`, `hasMore`, and `items`. Both services still use `FakeData`.
+Both follow events are a `PagedUserItemRequest`: `token`, `alias`, `pageSize` (a JSON number), and `lastItem` (`UserDto` or null). Both return a `PagedUserItemResponse`: `success`, `message`, `hasMore`, and `items`. Both services read pages from the follows table.
 
 POST `/stories/list` invokes function `GetStories`, handler `lambda/status/GetStoriesLambda.handler`. It calls `StatusService.loadMoreStoryItems`. Terraform output `stories_list_url` is the deployed URL.
 
 POST `/feed/list` invokes function `GetFeed`, handler `lambda/status/GetFeedLambda.handler`. It calls `StatusService.loadMoreFeedItems`. Terraform output `feed_list_url` is the deployed URL.
 
-Both status-page events are a `PagedUserStatusItemRequest`: `token`, `alias`, `pageSize`, and `lastItem` (`StatusDto` or null). Both return a `PagedStatusItemResponse`. Both services still use `FakeData`.
+Both status-page events are a `PagedUserStatusItemRequest`: `token`, `alias`, `pageSize`, and `lastItem` (`StatusDto` or null). Both return a `PagedStatusItemResponse`. The story service reads `tweeter-story`. The feed service reads `tweeter-feed`.
 
-POST `/status/post` invokes function `PostStatus`, handler `lambda/status/PostStatusLambda.handler`. It calls `StatusService.postStatus`. Terraform output `status_post_url` is the deployed URL. The event is a `PostStatusRequest`: `token` and `newStatus` (`StatusDto`). The return value is a `TweeterResponse`: `success` and `message`. `postStatus` still only pauses and does not store the status.
+POST `/status/post` invokes function `PostStatus`, handler `lambda/status/PostStatusLambda.handler`. It calls `StatusService.postStatus`. Terraform output `status_post_url` is the deployed URL. The event is a `PostStatusRequest`: `token` and `newStatus` (`StatusDto`). The return value is a `TweeterResponse`: `success` and `message`. `postStatus` writes the story item and enqueues one fan-out message. Follower feeds are filled by the queues in [status-fanout.md](status-fanout.md). `PostStatusFanOut` and `UpdateFeeds` have no API route.
 
 POST `/followee/count` invokes function `GetFolloweeCount`, handler `lambda/follow/GetFolloweeCountLambda.handler`. It calls `FollowService.getFolloweeCount`. Terraform output `followee_count_url` is the deployed URL.
 
 POST `/follower/count` invokes function `GetFollowerCount`, handler `lambda/follow/GetFollowerCountLambda.handler`. It calls `FollowService.getFollowerCount`. Terraform output `follower_count_url` is the deployed URL.
 
-POST `/follow`, POST `/unfollow`, POST `/followee/count`, and POST `/follower/count` all take a `FollowRequest`: `token` and `user` (`UserDto`). `/follow` invokes function `Follow`, handler `lambda/follow/FollowLambda.handler`, and calls `FollowService.follow`. Terraform output `follow_url` is the deployed URL. `/unfollow` invokes function `Unfollow`, handler `lambda/follow/UnfollowLambda.handler`, and calls `FollowService.unfollow`. Terraform output `unfollow_url` is the deployed URL. Both return a `FollowResponse`: `success`, `message`, `followerCount`, and `followeeCount`, and both handlers are built by `createFollowHandler`. Each service method still only pauses, then returns the same fake counts. The count routes return a `FollowCountResponse`: `success`, `message`, and `count`. Both count handlers are built by `createFollowCountHandler`. The count still comes from `FakeData` and is a random integer from 1 to 10.
+POST `/follow`, POST `/unfollow`, POST `/followee/count`, and POST `/follower/count` all take a `FollowRequest`: `token` and `user` (`UserDto`). `/follow` invokes function `Follow`, handler `lambda/follow/FollowLambda.handler`, and calls `FollowService.follow`. Terraform output `follow_url` is the deployed URL. `/unfollow` invokes function `Unfollow`, handler `lambda/follow/UnfollowLambda.handler`, and calls `FollowService.unfollow`. Terraform output `unfollow_url` is the deployed URL. Both return a `FollowResponse`: `success`, `message`, `followerCount`, and `followeeCount`, and both handlers are built by `createFollowHandler`. Follow and unfollow write the edge and the two counts in DynamoDB, then return those counts. The count routes return a `FollowCountResponse`: `success`, `message`, and `count`. Both count handlers are built by `createFollowCountHandler`. Each count is the stored `followerCount` or `followeeCount`.
 
-POST `/follower/status` invokes function `GetFollowerStatus`, handler `lambda/follow/GetFollowerStatusLambda.handler`. It calls `FollowService.getIsFollowerStatus`. Terraform output `follower_status_url` is the deployed URL. The event is a `FollowerStatusRequest`, which extends `FollowRequest` with `selectedUser` (`UserDto`). The return value is a `FollowerStatusResponse`: `success`, `message`, and `isFollower`. The boolean still comes from `FakeData` and is random.
+POST `/follower/status` invokes function `GetFollowerStatus`, handler `lambda/follow/GetFollowerStatusLambda.handler`. It calls `FollowService.getIsFollowerStatus`. Terraform output `follower_status_url` is the deployed URL. The event is a `FollowerStatusRequest`, which extends `FollowRequest` with `selectedUser` (`UserDto`). The return value is a `FollowerStatusResponse`: `success`, `message`, and `isFollower`. The boolean is a read of the follows table.
 
 POST `/user/get` invokes function `GetUser`, handler `lambda/user/GetUserLambda.handler`. It calls `UserService.getUser`. Terraform output `user_get_url` is the deployed URL. The event is a `UserRequest`: `token` and `alias`. The return value is a `UserResponse`: `success`, `message`, and `user` (`UserDto` or null). The handler authorizes the token, then loads the user from the users table.
 
@@ -84,11 +84,11 @@ Each route sets `request_model` and `response_model`. Those names are `aws_api_g
 6. The deployment already depends on the route resources and hashes `local.routes` and the model schemas. A new map entry redeploys the `dev` stage. Do not add a copied method block.
 7. Add an output in `terraform/outputs.tf`: `"${aws_api_gateway_stage.dev.invoke_url}/<path>"`.
 
-Do not add SQS unless the task asks for it. DynamoDB and the profile-image bucket already exist; do not create a second copy. Do not change a handler's request or response types to fit API Gateway.
+Status fan-out uses the queues in `terraform/queue.tf`. Do not add another queue unless the task asks for it. DynamoDB and the profile-image bucket already exist; do not create a second copy. Do not change a handler's request or response types to fit API Gateway.
 
 ## Data stores
 
-Terraform in `terraform/data.tf` creates the tables and the bucket. The default DAO factory supplies the DynamoDB and S3 implementations. Every Lambda receives the names in its environment. The deployed functions keep the previously packaged fake DAOs until the next package and apply.
+Terraform in `terraform/data.tf` creates the tables and the bucket. The default DAO factory supplies the DynamoDB and S3 implementations. Every Lambda receives the names in its environment. Queue Lambdas and queue URLs are described in [status-fanout.md](status-fanout.md).
 
 Provisioned capacity lives in `local.dynamodb_capacity`. The sum of read capacity and the sum of write capacity, including the followers index, stay at or under 25 so the account stays in the DynamoDB free tier. A check named `dynamodb_free_tier` rejects a plan that goes over. Raise a number only for a short pass-off, then put it back. Do not enable DAX. Do not add CloudWatch alarms for these tables. The free tier allows 8 alarms, and creating or editing a table in the console can recreate them.
 
@@ -96,7 +96,7 @@ Table names, keys, the followers index, and item attributes are in [dynamoDB.md]
 
 Profile images use bucket `aws_s3_bucket.profile_images` (`tweeter-profile-images-<account id>`). Object ownership is `BucketOwnerPreferred`, so object ACLs work. Block Public Access blocks nothing. Register writes the object at `image/<fileName>` with ACL `public-read`. The bucket policy allows public `s3:GetObject` on `image/*`. The public URL is `https://<bucket>.s3.us-east-1.amazonaws.com/image/<fileName>`.
 
-Lambda environment variables: `USERS_TABLE`, `AUTH_TOKENS_TABLE`, `FOLLOWS_TABLE`, `FOLLOWS_FOLLOWERS_INDEX`, `STORY_TABLE`, `FEED_TABLE`, `PROFILE_IMAGE_BUCKET`, `PROFILE_IMAGE_PREFIX`.
+Lambda environment variables: `USERS_TABLE`, `AUTH_TOKENS_TABLE`, `FOLLOWS_TABLE`, `FOLLOWS_FOLLOWERS_INDEX`, `STORY_TABLE`, `FEED_TABLE`, `PROFILE_IMAGE_BUCKET`, `PROFILE_IMAGE_PREFIX`, `POST_STATUS_QUEUE_URL`, `FEED_UPDATE_QUEUE_URL`.
 
 ## Checks
 

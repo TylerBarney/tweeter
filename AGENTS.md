@@ -7,7 +7,7 @@ Tweeter is a simplified social app (BYU CS 340): users, short public statuses, s
 - `tweeter-server` — Lambda handlers in `src/lambda` and server services in `src/model/service`.
 - `terraform/` — the deployed API Gateway and Lambda stack.
 
-The UI calls the deployed API through `ServerFacade` and `ClientCommunicator`. The client does not use `FakeData`. The deployed routes are POST `/followee/list`, POST `/follower/list`, POST `/followee/count`, POST `/follower/count`, POST `/follower/status`, POST `/follow`, POST `/unfollow`, POST `/user/get`, POST `/user/login`, POST `/user/register`, POST `/user/logout`, POST `/stories/list`, POST `/feed/list`, and POST `/status/post`. The list handlers still return `FakeData`. The server layout is described in [reference/architecture.md](reference/architecture.md).
+The UI calls the deployed API through `ServerFacade` and `ClientCommunicator`. The client does not use `FakeData`. The deployed routes are POST `/followee/list`, POST `/follower/list`, POST `/followee/count`, POST `/follower/count`, POST `/follower/status`, POST `/follow`, POST `/unfollow`, POST `/user/get`, POST `/user/login`, POST `/user/register`, POST `/user/logout`, POST `/stories/list`, POST `/feed/list`, and POST `/status/post`. Those handlers call the server services, which use the DynamoDB DAOs. Posting a status writes the story and fans the feed out through SQS. The server layout is described in [reference/architecture.md](reference/architecture.md).
 
 ## Where to read more
 
@@ -16,6 +16,7 @@ The UI calls the deployed API through `ServerFacade` and `ClientCommunicator`. T
 - [reference/architecture.md](reference/architecture.md) — current client layers, the deployed route, and the target server and network layout
 - [reference/lambda-api.md](reference/lambda-api.md) — how the Lambda and API Gateway are set up, and how to add the next function and route
 - [reference/dynamoDB.md](reference/dynamoDB.md) — DynamoDB table keys, indexes, and item attributes
+- [reference/status-fanout.md](reference/status-fanout.md) — the two queues that copy a new status into follower feeds
 
 ## Working in this repo
 

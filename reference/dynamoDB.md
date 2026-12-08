@@ -62,4 +62,4 @@ Table `tweeter-feed`. Resource `aws_dynamodb_table.feed`.
 
 `post` and `timestamp` are a copy of the story row. Posts cannot be edited, so the copy never has to be updated. A feed page is one `Query` on the viewer alias, newest first, then one `BatchGetItem` for the distinct author aliases on that page.
 
-On post: write the story item, query the author's followers on the `followers` index, then `BatchWriteItem` one feed row per follower. A batch holds 25 items. Retry `unprocessedItems` until none remain. Only people who follow the author at that moment get a row. Unfollow stops future rows and leaves the rows already written.
+On post: write the story item, then enqueue the fan-out described in [status-fanout.md](status-fanout.md). The feed writer `BatchWriteItem`s one feed row per follower, 25 items at a time, and retries unprocessed items and `ProvisionedThroughputExceededException`. Only people who follow the author at that moment get a row. Unfollow stops future rows and leaves the rows already written. Feed write capacity stays at or below 100 WCU. The committed value is 10. Raise it to 100 only for the pass-off check, then put it back.
