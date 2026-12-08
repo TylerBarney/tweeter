@@ -387,3 +387,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Add dynamodb-capacity.sh with load-up, test-up, and down. load-up raises user and follow writes to 200. test-up sets feed read and write to 100 and the followers index read to 100. down restores the Terraform defaults.
 - Review: TODO
+
+## 2026-12-08: tweeter-web/src/presenter/PostStatusPresenter.ts, tweeter-web/test/presenter/PostStatusPresenter.test.ts, AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Change the successful post toast to Successfully Posted! for 2000 ms, and expect that string in the presenter unit test.
+- Review: TODO

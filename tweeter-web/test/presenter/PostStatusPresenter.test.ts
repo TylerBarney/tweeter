@@ -59,7 +59,7 @@ describe("PostStatusPresenter", () => {
     verify(mockPostStatusView.deleteMessage("toastId")).once();
     verify(mockPostStatusView.setPost("")).once();
     verify(
-      mockPostStatusView.displayInfoMessage("Status posted!", 2000),
+      mockPostStatusView.displayInfoMessage("Successfully Posted!", 2000),
     ).once();
     verify(mockPostStatusView.displayErrorMessage(anyString())).never();
   });
@@ -77,7 +77,7 @@ describe("PostStatusPresenter", () => {
     ).once();
     verify(mockPostStatusView.setPost("")).never();
     verify(
-      mockPostStatusView.displayInfoMessage("Status posted!", 2000),
+      mockPostStatusView.displayInfoMessage("Successfully Posted!", 2000),
     ).never();
   });
 });
