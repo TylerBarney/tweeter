@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { AuthToken, Status, User } from "tweeter-shared";
 import { StatusService } from "../model.service/StatusService";
 import { MessagePresenter, MessageView } from "./MessagePresenter";
@@ -25,7 +26,7 @@ export class PostStatusPresenter extends MessagePresenter<PostStatusView> {
         await this.service.postStatus(authToken!, status);
 
         this.clearPost();
-        this.view.displayInfoMessage("Status posted!", 2000);
+        this.view.displayInfoMessage("Successfully Posted!", 2000);
       },
       "post the status",
     );
