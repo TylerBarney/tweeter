@@ -28,6 +28,8 @@ export interface FollowDao {
 
   getFollowerAliases(alias: string): Promise<string[]>;
 
+  getFollowerAliasPages(alias: string): Promise<string[][]>;
+
   isFollower(followerAlias: string, followeeAlias: string): Promise<boolean>;
 
   follow(

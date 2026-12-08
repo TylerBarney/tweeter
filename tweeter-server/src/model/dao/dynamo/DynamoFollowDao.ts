@@ -6,7 +6,7 @@ import { FollowCounts, FollowDao, FollowWriteResult } from "../FollowDao";
 import { DynamoDao } from "./DynamoDao";
 import { getDocumentClient, requireEnv } from "./documentClient";
 
-const FOLLOWER_ALIAS_PAGE_SIZE = 100;
+const FOLLOWER_ALIAS_PAGE_SIZE = 1000;
 
 type TransactItem = NonNullable<TransactWriteCommandInput["TransactItems"]>[number];
 
@@ -37,7 +37,12 @@ export class DynamoFollowDao extends DynamoDao implements FollowDao {
   }
 
   public async getFollowerAliases(alias: string): Promise<string[]> {
-    const aliases: string[] = [];
+    const pages = await this.getFollowerAliasPages(alias);
+    return pages.flat();
+  }
+
+  public async getFollowerAliasPages(alias: string): Promise<string[][]> {
+    const pages: string[][] = [];
     await this.eachQueryPage(
       {
         tableName: this.followsTable,
@@ -50,10 +55,13 @@ export class DynamoFollowDao extends DynamoDao implements FollowDao {
           typeof item.followerAlias === "string" ? item.followerAlias : "",
       },
       async (page) => {
-        aliases.push(...page.filter((follower) => follower.length > 0));
+        const followerAliases = page.filter((follower) => follower.length > 0);
+        if (followerAliases.length > 0) {
+          pages.push(followerAliases);
+        }
       },
     );
-    return aliases;
+    return pages;
   }
 
   public getFollowers(
