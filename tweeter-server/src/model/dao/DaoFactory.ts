@@ -1,4 +1,5 @@
 // AI-assisted: see AI-ATTRIBUTION.md
+import { StatusQueue } from "../queue/StatusQueue";
 import { AuthTokenDao } from "./AuthTokenDao";
 import { FollowDao } from "./FollowDao";
 import { ImageDao } from "./ImageDao";
@@ -17,4 +18,6 @@ export abstract class DaoFactory {
   abstract get feedDao(): StatusDao;
 
   abstract get imageDao(): ImageDao;
+
+  abstract get statusQueue(): StatusQueue;
 }
