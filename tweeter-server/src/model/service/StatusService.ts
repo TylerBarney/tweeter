@@ -1,8 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { Status, StatusDto } from "tweeter-shared";
+import { Status, StatusDto, User } from "tweeter-shared";
 import { FollowDao } from "../dao/FollowDao";
 import { StatusDao } from "../dao/StatusDao";
-import { PostedStatusMessage } from "../queue/StatusQueue";
+import { FeedUpdateMessage, PostedStatusMessage } from "../queue/StatusQueue";
 import { Service } from "./Service";
 
 export class StatusService extends Service {
@@ -58,6 +58,15 @@ export class StatusService extends Service {
     if (updates.length > 0) {
       await this.factory.statusQueue.sendFeedUpdates(updates);
     }
+  }
+
+  public async writeFeedUpdate(update: FeedUpdateMessage): Promise<void> {
+    const status = new Status(
+      update.post,
+      new User("", "", update.authorAlias, ""),
+      update.timestamp,
+    );
+    await this.feedDao.put(status, [...update.followerAliases]);
   }
 
   private loadStatuses(
