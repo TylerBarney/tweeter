@@ -363,3 +363,9 @@
 - Tool: Cursor (Grok 4.7)
 - Task: Move the batch-write retry into BatchWriter. DynamoDao composes it with the existing write Chunker. The pause, attempt cap, and groups of 25 stay the same, and the load script can construct the same class.
 - Review: TODO
+
+## 2026-12-08: tweeter-server/src/model/load/UserBatchWriter.ts (new file), AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Add a user batch writer for tweeter-users. It stores alias, names, image URL, one shared password hash, and the two counts, in batches of 25 through BatchWriter.
+- Review: TODO
