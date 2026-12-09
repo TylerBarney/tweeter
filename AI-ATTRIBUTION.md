@@ -332,70 +332,76 @@
 
 - Tool: Cursor (Grok 4.7)
 - Task: Add UpdateFeedsLambda. It parses each feed-update message and asks StatusService to write those follower rows through feedDao.put. Failed records are returned in batchItemFailures.
-- Review: TODO
+- Review: Had to change the shape of the Event seen.
 
 ## 2026-12-08: tweeter-server/src/model/dao/dynamo/DynamoDao.ts, AI-ATTRIBUTION.md
 
 - Tool: Cursor (Grok 4.7)
 - Task: Retry DynamoDao.batchWrite when items are unprocessed or the table returns ProvisionedThroughputExceededException. The pause starts at 10 ms, grows by 100 ms up to 1 second, and the whole write stops after 80 attempts.
-- Review: TODO
+- Review: Had to change steps up in retry time
 
 ## 2026-12-08: terraform/queue.tf (new file), AI-ATTRIBUTION.md
 
 - Tool: Cursor (Grok 4.7)
 - Task: Add tweeter-post-status and tweeter-feed-updates, each with a dead-letter queue, long polling, and maxReceiveCount 3. Visibility timeouts are 360 seconds and 540 seconds. No Lambdas or capacity changes.
-- Review: TODO
+- Review: Looks good
 
 ## 2026-12-08: terraform/lambda.tf, terraform/data.tf, AI-ATTRIBUTION.md
 
 - Tool: Cursor (Grok 4.7)
 - Task: Register PostStatusFanOut and UpdateFeeds on the existing Lambda, with SQS event sources, queue URL environment variables, and SQS permissions on those two queues. API timeouts stay at 15 seconds. Fan-out is 60 seconds and the feed writer is 90.
-- Review: TODO
+- Review: Looks good
 
 ## 2026-12-08: reference/status-fanout.md (new file), AGENTS.md, reference/architecture.md, reference/lambda-api.md, reference/dynamoDB.md, AI-ATTRIBUTION.md
 
 - Tool: Cursor (Grok 4.7)
 - Task: Document the two-queue status fan-out and link it from AGENTS.md and the architecture, Lambda, and DynamoDB references. Remove the claims that handlers still return FakeData and that postStatus only pauses.
-- Review: TODO
+- Review: Had to tweak the wording for some of the new lambdas described
 
 ## 2026-12-08: tweeter-server/src/model/dao/dynamo/BatchWriter.ts (new file), tweeter-server/src/model/dao/dynamo/DynamoDao.ts, AI-ATTRIBUTION.md
 
 - Tool: Cursor (Grok 4.7)
 - Task: Move the batch-write retry into BatchWriter. DynamoDao composes it with the existing write Chunker. The pause, attempt cap, and groups of 25 stay the same, and the load script can construct the same class.
-- Review: TODO
+- Review: Good change that will help reduce duplication
 
 ## 2026-12-08: tweeter-server/src/model/load/UserBatchWriter.ts (new file), AI-ATTRIBUTION.md
 
 - Tool: Cursor (Grok 4.7)
 - Task: Add a user batch writer for tweeter-users. It stores alias, names, image URL, one shared password hash, and the two counts, in batches of 25 through BatchWriter.
-- Review: TODO
+- Review: Looks good
 
 ## 2026-12-08: tweeter-server/src/model/load/FollowBatchWriter.ts (new file), AI-ATTRIBUTION.md
 
 - Tool: Cursor (Grok 4.7)
 - Task: Add a follow batch writer for tweeter-follows. It writes followerAlias and followeeAlias for many followers of one followee, in batches of 25, and does not update user counts.
-- Review: TODO
+- Review: Had to tweak batch amounts and some of the alias rules
 
 ## 2026-12-08: tweeter-server/src/scripts/batchLoadFollowers.ts (new file), tweeter-server/package.json, AI-ATTRIBUTION.md
 
 - Tool: Cursor (Grok 4.7)
 - Task: Add batchLoadFollowers.ts and npm run load:followers. It hashes password once, writes @donald1 through @donald10000, follows the alias argument, refuses a missing user, and sets that user's followerCount to 10000.
-- Review: TODO
+- Review: Looks good
 
 ## 2026-12-08: tweeter-server/scripts/dynamodb-capacity.sh (new file), AI-ATTRIBUTION.md
 
 - Tool: Cursor (Grok 4.7)
 - Task: Add dynamodb-capacity.sh with load-up, test-up, and down. load-up raises user and follow writes to 200. test-up sets feed read and write to 100 and the followers index read to 100. down restores the Terraform defaults.
-- Review: TODO
+- Review: Also looked good, not a lot to change here
 
 ## 2026-12-08: tweeter-web/src/presenter/PostStatusPresenter.ts, tweeter-web/test/presenter/PostStatusPresenter.test.ts, AI-ATTRIBUTION.md
 
 - Tool: Cursor (Grok 4.7)
 - Task: Change the successful post toast to Successfully Posted! for 2000 ms, and expect that string in the presenter unit test.
-- Review: TODO
+- Review: Very simple change
+
+## 2026-12-08: tweeter-server/src/scripts/drainFeedBurst.ts (new file), tweeter-server/package.json, AI-ATTRIBUTION.md
+
+- Tool: Cursor (Grok 4.7)
+- Task: Add a feed burst drain script that rewrites the same 25 rows until DynamoDB throttles, so the next post runs at the provisioned write rate. The time cap is 10 minutes because a full 100-write-unit bank takes longer than the live write rate alone.
+- Review: Testing this was brutal. Had to check multiple times but it eventualy worked.
 
 ## 2026-12-08: tweeter-web/test/presenter/PostStatusPresenter.integration.test.ts (new file), AI-ATTRIBUTION.md
 
 - Tool: Cursor (Grok 4.7)
 - Task: Add a live presenter test that registers and logs in through ServerFacade, posts with the real StatusService, expects Successfully Posted!, and compares the newest story item with the posted status.
-- Review: TODO
+- Review: Had to change some of the expects because there were too many and it wasn't necessary.

@@ -3,11 +3,13 @@
 
 import bcrypt from "bcryptjs";
 import { GetCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { Chunker } from "../model/Chunker";
 import { getDocumentClient, requireEnv } from "../model/dao/dynamo/documentClient";
 import { FollowBatchWriter } from "../model/load/FollowBatchWriter";
-import { UserBatchWriter } from "../model/load/UserBatchWriter";
+import { BatchUser, UserBatchWriter } from "../model/load/UserBatchWriter";
 
 const USER_COUNT = 10000;
+const LOAD_GROUP = 1000;
 const PASSWORD = "password";
 const PASSWORD_ROUNDS = 10;
 const IMAGE_URL =
@@ -47,11 +49,19 @@ async function main(): Promise<void> {
     };
   });
 
-  await new UserBatchWriter(client, usersTable).put(users, passwordHash);
-  await new FollowBatchWriter(client, followsTable).put(
-    followeeAlias,
-    users.map((user) => user.alias),
-  );
+  const userWriter = new UserBatchWriter(client, usersTable);
+  const followWriter = new FollowBatchWriter(client, followsTable);
+  const groups = new Chunker<BatchUser>(LOAD_GROUP).split(users);
+  for (const [index, group] of groups.entries()) {
+    const first = index * LOAD_GROUP + 1;
+    const last = first + group.length - 1;
+    console.log(`Writing @donald${first} through @donald${last}`);
+    await userWriter.put(group, passwordHash);
+    await followWriter.put(
+      followeeAlias,
+      group.map((user) => user.alias),
+    );
+  }
   await client.send(
     new UpdateCommand({
       TableName: usersTable,
