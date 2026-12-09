@@ -6,16 +6,22 @@ region="${AWS_REGION:-us-east-1}"
 
 wait_active() {
   local table="$1"
-  local status="UPDATING"
-  while [[ "$status" != "ACTIVE" ]]; do
+  while true; do
+    local status index_status
     status="$(aws dynamodb describe-table \
       --region "$region" \
       --table-name "$table" \
       --query 'Table.TableStatus' \
       --output text)"
-    if [[ "$status" != "ACTIVE" ]]; then
-      sleep 2
+    index_status="$(aws dynamodb describe-table \
+      --region "$region" \
+      --table-name "$table" \
+      --query 'Table.GlobalSecondaryIndexes[].IndexStatus' \
+      --output text)"
+    if [[ "$status" == "ACTIVE" && "$index_status" != *UPDATING* && "$index_status" != *CREATING* ]]; then
+      return
     fi
+    sleep 2
   done
 }
 
@@ -23,6 +29,15 @@ update_table() {
   local table="$1"
   local read_capacity="$2"
   local write_capacity="$3"
+  local current
+  current="$(aws dynamodb describe-table \
+    --region "$region" \
+    --table-name "$table" \
+    --query 'Table.ProvisionedThroughput.[ReadCapacityUnits,WriteCapacityUnits]' \
+    --output text)"
+  if [[ "$current" == "${read_capacity}	${write_capacity}" ]]; then
+    return
+  fi
   aws dynamodb update-table \
     --region "$region" \
     --table-name "$table" \
@@ -35,6 +50,15 @@ update_index() {
   local index="$2"
   local read_capacity="$3"
   local write_capacity="$4"
+  local current
+  current="$(aws dynamodb describe-table \
+    --region "$region" \
+    --table-name "$table" \
+    --query "Table.GlobalSecondaryIndexes[?IndexName=='${index}'].ProvisionedThroughput.[ReadCapacityUnits,WriteCapacityUnits]" \
+    --output text)"
+  if [[ "$current" == "${read_capacity}	${write_capacity}" ]]; then
+    return
+  fi
   aws dynamodb update-table \
     --region "$region" \
     --table-name "$table" \
